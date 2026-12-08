@@ -222,55 +222,128 @@ The source provides the Dual motor curb weight. The 5-second stopping time and 7
 
 # Cooling, Control and Auxiliary Power
 
+# Cooling, Control and Auxiliary Power
+
+The following is a conceptual engineering model. Numerical operating conditions, coolant properties, thresholds and auxiliary loads are illustrative assumptions, not measured or manufacturer-confirmed Polestar 4 values. Battery values (407 V nominal, 94 kWh usable) follow the team's baseline.
+
 ## Cooling System
 
-The Polestar 4 uses a thermal management system to control the temperature of the battery, inverter and electric motors. Cooling is important because these components generate heat during driving and fast charging.
+Cooling transfers heat away from the battery, motors and inverters. Temperature sensors and thermal controllers regulate pumps, fans and heat exchangers to maintain suitable operating conditions.
 
-The system uses coolant, pumps and heat exchangers to move heat between different parts of the vehicle.
+| Component | Function |
+|---|---|
+| Coolant | Transfers heat |
+| Electric pump | Circulates coolant |
+| Radiator | Rejects heat to ambient air |
+| Heat exchanger | Transfers heat between circuits |
+| Temperature sensors | Monitor component temperatures |
+| Thermal controller | Adjusts cooling demand |
 
-Main purposes:
+```mermaid
+flowchart LR
+ R[Radiator / heat exchanger] --> P[Coolant pump]
+ P --> B[Battery]
+ P --> I[Inverters]
+ P --> M[Motors]
+ B --> R
+ I --> R
+ M --> R
+```
 
-- Keep the battery at a suitable operating temperature
-- Prevent the motor and inverter from overheating
-- Support fast charging
-- Improve efficiency and battery life
+This is a conceptual parallel-loop representation, not the factory plumbing layout.
+
+### Heat loss and coolant flow
+
+Assume 100 kW motor electrical input and 95% efficiency.
+
+- Mechanical output = 100 × 0.95 = 95 kW
+- Loss power = 100 − 95 = 5 kW
+- Assuming all loss power is transferred to coolant, specific heat capacity of 3800 J/(kg K) and temperature rise of 10 K:
+- Mass flow = Q / (cp × ΔT) = 5000 / (3800 × 10) = 0.132 kg/s ≈ 7.9 kg/min.
 
 ## Control System
 
-The control system manages the flow of power between the battery, inverter and motor.
+The Vehicle Control Unit (VCU) coordinates torque requests, regenerative braking and thermal management. The Battery Management System (BMS) monitors voltage, temperature and state of charge and communicates operating limits. Local controllers execute commands and return feedback.
 
-Basic power flow:
+```mermaid
+flowchart TD
+ A[Accelerator and brake sensors] -.-> V[VCU]
+ B[BMS and temperature sensors] -.-> V
+ V -.-> I[Motor controller / inverter]
+ V -.-> T[Thermal controller]
+ I -.-> V
+ T -.-> V
+ T -.-> P[Pump and fan commands]
+```
 
-Battery → Controller/Inverter → Motor → Wheels
+Dashed arrows represent information and commands, not traction power.
 
-The control system receives information from sensors and decides how much power should be delivered to the motor. It also controls regenerative braking and thermal management.
+### Example Python control logic
+
+```python
+battery_temperature = 42
+motor_temperature = 85
+
+if battery_temperature > 40 or motor_temperature > 80:
+    cooling_pump = "High speed"
+else:
+    cooling_pump = "Low speed"
+
+print(cooling_pump)
+```
+
+The output is High speed. These thresholds are illustrative, not vehicle calibration values.
 
 ## Auxiliary Power
 
-Not all battery energy is used to move the vehicle. Some energy is required by auxiliary systems.
+The DC-DC converter supplies the low-voltage bus and maintains the 12 V battery. High-voltage auxiliary loads such as the electric compressor and heater use appropriate power electronics. Pump and fan supply voltages depend on component design.
 
-Examples:
+```mermaid
+flowchart TD
+ H[HV battery - 407 V nominal] --> D[DC-DC converter]
+ H --> C[HV climate power electronics]
+ C --> A[Heater and AC compressor]
+ D --> L[Low-voltage bus]
+ L <--> B[12 V battery]
+ L --> E[Lights, displays and ECUs]
+```
 
-- Cabin heating and air conditioning
-- Cooling pumps and fans
-- Lights
-- Infotainment and displays
-- Control electronics
-- 12 V electrical system
-- Separate battery = 12 V (separate small battery that runs the lights, screens and charging port controls. The 407V pack does not power that directly.)
+### Auxiliary energy baseline and optimisation
 
-These auxiliary loads increase total energy consumption and can reduce the driving range.
+| Component | Baseline kW | Optimised kW |
+|---|---:|---:|
+| Cabin heating | 2.00 | 1.50 |
+| Cooling pump | 0.15 | 0.10 |
+| Cooling fan | 0.20 | 0.10 |
+| Infotainment | 0.10 | 0.10 |
+| Lights | 0.10 | 0.10 |
+| Control electronics | 0.05 | 0.05 |
+| Total | 2.60 | 1.95 |
 
-## Energy Flow
+For one hour, energy = power × time.
 
-High-Voltage Battery
-│
-├──→ Inverter → Motor → Wheels
-│
-├──→ Cooling / Thermal Management
-│
-│──→ Heating / Air Conditioning
+- Baseline auxiliary energy = 2.60 kWh (2.77% of usable capacity).
+- Optimised auxiliary energy = 1.95 kWh.
+- Saving = 0.65 kWh per hour.
+- Auxiliary energy reduction = 0.65 / 2.60 × 100 = 25%.
 
+Assuming a constant speed of 80 km/h and traction consumption of 20 kWh/100 km excluding auxiliaries:
+
+- Baseline total consumption = 20 + 2.60 / 80 × 100 = 23.25 kWh/100 km.
+- Optimised total consumption = 20 + 1.95 / 80 × 100 = 22.4375 kWh/100 km.
+- Baseline theoretical range = 94 / 23.25 × 100 = 404.3 km.
+- Optimised theoretical range = 94 / 22.4375 × 100 = 418.9 km.
+- Theoretical improvement = 14.6 km (3.6%).
+
+```python
+capacity = 94
+speed = 80
+traction_consumption = 20
+for name, auxiliary_power in [("Baseline", 2.6), ("Optimised", 1.95)]:
+    consumption = traction_consumption + auxiliary_power / speed * 100
+    driving_range = capacity / consumption * 100
+    print(name, round(consumption, 2), round(driving_range, 1))
+```
 ## Possible Efficiency Improvements
 
 - Better control of battery temperature
