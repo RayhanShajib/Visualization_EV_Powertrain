@@ -543,7 +543,7 @@ Energy used by heating = Power × Duration
 `2 kW × 1 h = 2 kWh`
 
 # Polestar EV Powertrain Diagram ( Single Motor )
-![EV Powertrain Diagram](EV_Powertrain_Diagram.png)
+![EV Powertrain Diagram](EV_Powertrain_Diagram.jpeg)
 
 
 ### References
