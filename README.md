@@ -547,7 +547,7 @@ Energy used by heating = Power × Duration
 
 ## EV Powertrain Demonstration ( Video )
 
-![Watch the EV Powertrain Video](EV_Powertrain.mp4)
+[▶ Watch the EV Powertrain Demonstration](EV_Powertrain.mp4)
 
 
 ### References
