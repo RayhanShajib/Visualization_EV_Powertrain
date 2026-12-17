@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/8732793b-1714-4fcd-a21d-f7d3da985778
+
 # EV POWERTRAIN Visualization PROJECT
 
 #Introduction
@@ -545,9 +549,9 @@ Energy used by heating = Power × Duration
 # Polestar EV Powertrain Diagram ( Dual Motor )
 ![EV Powertrain Diagram](EV_Powertrain_Diagram.jpeg)
 
-## EV Powertrain Demonstration ( Video )
+## EV Powertrain Video ( Video )
 
-[▶ Watch the EV Powertrain Demonstration](EV_Powertrain.mp4)
+https://github.com/user-attachments/assets/cad435d5-7da3-4280-a89a-385b8c515129
 
 
 ### References
