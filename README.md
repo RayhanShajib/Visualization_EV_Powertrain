@@ -1,5 +1,5 @@
 
-## EV Powertrain Video ( Video )
+## EV Powertrain Video
 
 https://github.com/user-attachments/assets/8732793b-1714-4fcd-a21d-f7d3da985778
 
@@ -12,13 +12,12 @@ This project explores how an EV powertrain works and investigates ways to improv
 Understand the system, identify energy losses, establish baseline performance, and evaluate possible improvements.
 
 #Project Details
-Course: Designing and implementing data pipeline
-Duration: **\_\_\_**
-Supervisor: Leo & JP
+Course: Designing and implementing data pipelines
+Supervisors: Leo & JP
 Vehicle / Model: Polestar 4
 
 #Project Scope
-Charging, battery, inverter, motor, mechanical drivetrain, regenerative braking, cooling and control systems.
+Charging, battery, inverter, motor, mechanical drivetrain, regenerative braking, cooling, and control systems.
 
 #Tools and Data
 Software and tools:
